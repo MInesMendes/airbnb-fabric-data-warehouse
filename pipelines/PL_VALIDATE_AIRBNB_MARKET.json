@@ -1,0 +1,739 @@
+{
+    "name": "PL_VALIDATE_AIRBNB_MARKET",
+    "objectId": "<PIPELINE_OBJECT_ID>",
+    "properties": {
+        "activities": [
+            {
+                "name": "SQL Clear LOG Quality Checks",
+                "type": "Script",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "DELETE FROM log_quality_checks;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "Check stg_dim_date NOT REQUIRED",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "SQL Clear LOG Quality Checks",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "Check stg_dim_host",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "SQL Clear LOG Quality Checks",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "Check stg_dim_payment",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "SQL Clear LOG Quality Checks",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "Check stg_dim_property",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "SQL Clear LOG Quality Checks",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "Check fact_rentals",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "SQL Clear LOG Quality Checks",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "Check stg_dim_guest",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "SQL Clear LOG Quality Checks",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "SQL Rule 1 on stg_dim_host",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_host",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    1 AS id_check,  -- Unique ID for this check\n    'Staging Area' AS etl_phase,\n    'stg_dim_host' AS etl_table,\n    'Check integrity of BK (host_ID)' AS etl_checktype,\n    'Number of rows with repeated BK: ' + CAST(COUNT(*) AS VARCHAR) AS description_result,\n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS etl_result\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_host\n    GROUP BY host_ID\n    HAVING COUNT(*) > 1  -- Identify duplicates in host_ID\n) AS duplicates;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 2 on stg_dim_host",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_host",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    1 AS id_check,  -- Unique ID for this check\n    'Staging Area' AS etl_phase,\n    'stg_dim_host' AS etl_table,\n    'Check integrity of BK (host_ID)' AS etl_checktype,\n    'Number of rows with repeated BK: ' + CAST(COUNT(*) AS VARCHAR) AS description_result,\n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS etl_result\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_host\n    GROUP BY host_ID\n    HAVING COUNT(*) > 1  -- Identify duplicates in host_ID\n) AS duplicates;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 1 on stg_dim_payment",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_payment",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    1 AS id_check,  -- Unique ID for this check\n    'Staging Area' AS etl_phase,\n    'stg_dim_payment' AS etl_table,\n    'Check integrity of BK (payment_id)' AS etl_checktype,\n    'Number of rows with repeated BK: ' + CAST(COUNT(*) AS VARCHAR) AS description_result,\n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS etl_result\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_payment\n    GROUP BY payment_id\n    HAVING COUNT(*) > 1  -- Identify duplicates in payment_id\n) AS duplicates;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 2 on stg_dim_payment",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_payment",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    2 AS id_check,  -- Unique ID for this check\n    'Staging Area' AS etl_phase,\n    'stg_dim_payment' AS etl_table,\n    'Check uniqueness of all dimension attributes' AS etl_checktype,\n    'Number of rows NOT unique: ' + CAST(COUNT(*) AS VARCHAR) AS description_result,\n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS etl_result\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_payment\n    GROUP BY \n        payment_category,  -- Add all non-key columns\n        payment_type,\n        payment_method\n    HAVING COUNT(*) > 1  -- Identify duplicates based on non-BK columns\n) AS duplicates;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 1 on stg_dim_property",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_property",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks \nSELECT \n    1 AS id_check,  -- Unique ID for this check\n    'Staging Area' AS etl_phase,\n    'stg_dim_property' AS etl_table,\n    'Check integrity of BK (property_ID)' AS etl_checktype,\n    'Number of rows with repeated BK: ' + CAST(COUNT(*) AS VARCHAR) AS description_result,\n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS etl_result\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_property\n    GROUP BY property_ID\n    HAVING COUNT(*) > 1  -- Identify duplicates in property_ID\n) AS duplicates;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 2 on stg_dim_property",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_property",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    2 AS id_check,  -- Unique ID for this check\n    'Staging Area' AS etl_phase,\n    'stg_dim_property' AS etl_table,\n    'Check uniqueness of all dimension attributes' AS etl_checktype,\n    'Number of rows NOT unique: ' + CAST(COUNT(*) AS VARCHAR) AS description_result,\n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS etl_result\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_property\n    GROUP BY \n        street_name,          -- Street name\n        city_name,            -- City name\n        zip_code,             -- Postal code\n        longitude_number,     -- Longitude\n        latitude_number,      -- Latitude\n        host_type,            -- Type of the property\n        number_of_bedrooms,   -- Number of bedrooms\n        number_of_bathrooms,  -- Number of bathrooms\n        guest_capacity,       -- Maximum number of guests\n        pool,                 -- Pool indicator\n        hot_tub               -- Hot tub indicator\n    HAVING COUNT(*) > 1  -- Identify duplicate rows based on non-BK columns\n) AS duplicates;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 3 FK Combinations on stg_fact_rentals",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check fact_rentals",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    3 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_fact_rentals' AS ETL_TABLE, \n    'Check integrity of fact PK (combo all FKs)' AS ETL_CHECKTYPE, \n    'Number of rows with repeated PK: ' + CAST(COUNT(row_count) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(row_count) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_fact_rentals\n    GROUP BY fk_guest_id, fk_date_ID, fk_property_ID, fk_payment_id, fk_host_ID\n    HAVING COUNT(*) > 1\n) AS duplicates;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 4 FK Date on stg_fact_rentals",
+                "description": "To make sure that each FK in the fact table has a corresponding valid BK in its parent dimension table.",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check fact_rentals",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    4 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_fact_rentals' AS ETL_TABLE, \n    'Check parent of FK for Date dimension' AS ETL_CHECKTYPE, \n    'Number of rows without parent key: ' + CAST(COUNT(*) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_fact_rentals AS fr\n    LEFT JOIN STG_AIRBNB_MARKET.dbo.stg_dim_date AS dd\n        ON fr.fk_date_ID = dd.sk_date\n    WHERE dd.sk_date IS NULL\n) AS missing_fk;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 4 FK Guest on stg_fact_rentals",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check fact_rentals",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    4 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_fact_rentals' AS ETL_TABLE, \n    'Check parent of FK for Guest dimension' AS ETL_CHECKTYPE, \n    'Number of rows without parent key: ' + CAST(COUNT(*) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_fact_rentals AS fr\n    LEFT JOIN STG_AIRBNB_MARKET.dbo.stg_dim_guest AS dg\n        ON fr.fk_guest_id = dg.guest_id\n    WHERE dg.guest_id IS NULL\n) AS missing_fk;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 4 FK Property on stg_fact_rentals",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check fact_rentals",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    4 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_fact_rentals' AS ETL_TABLE, \n    'Check parent of FK for Property dimension' AS ETL_CHECKTYPE, \n    'Number of rows without parent key: ' + CAST(COUNT(*) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_fact_rentals AS fr\n    LEFT JOIN STG_AIRBNB_MARKET.dbo.stg_dim_property AS dp\n        ON fr.fk_property_ID = dp.property_ID\n    WHERE dp.property_ID IS NULL\n) AS missing_fk;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 4 FK Payment on stg_fact_rentals",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check fact_rentals",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    4 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_fact_rentals' AS ETL_TABLE, \n    'Check parent of FK for Payment dimension' AS ETL_CHECKTYPE, \n    'Number of rows without parent key: ' + CAST(COUNT(*) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_fact_rentals AS fr\n    LEFT JOIN STG_AIRBNB_MARKET.dbo.stg_dim_payment AS dp\n        ON fr.fk_payment_id = dp.payment_id\n    WHERE dp.payment_id IS NULL\n) AS missing_fk;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 4 FK Host on stg_fact_rentals",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check fact_rentals",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    4 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_fact_rentals' AS ETL_TABLE, \n    'Check parent of FK for Host dimension' AS ETL_CHECKTYPE, \n    'Number of rows without parent key: ' + CAST(COUNT(*) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(*) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_fact_rentals AS fr\n    LEFT JOIN STG_AIRBNB_MARKET.dbo.stg_dim_host AS dh\n        ON fr.fk_host_ID = dh.host_ID\n    WHERE dh.host_ID IS NULL\n) AS missing_fk;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 1 on stg_dim_guest",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_guest",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    1 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_dim_guest' AS ETL_TABLE, \n    'Check integrity of BK (guest_id)' AS ETL_CHECKTYPE, \n    'Number of rows with repeated BK: ' + CAST(COUNT(row_count) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(row_count) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_guest\n    GROUP BY guest_id\n    HAVING COUNT(*) > 1  -- Identify duplicates in guest_id\n) AS duplicates;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL Rule 2 on stg_dim_guest",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "Check stg_dim_guest",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "INSERT INTO STG_AIRBNB_MARKET.dbo.log_quality_checks\nSELECT \n    2 AS ID_CHECK, \n    'Staging Area' AS ETL_PHASE, \n    'stg_dim_guest' AS ETL_TABLE, \n    'Check uniqueness of all dimension attributes' AS ETL_CHECKTYPE, \n    'Number of rows NOT unique: ' + CAST(COUNT(row_count) AS VARCHAR) AS DESCRIPTION_RESULT, \n    CASE \n        WHEN COUNT(row_count) > 0 THEN 'FAIL' \n        ELSE 'PASS' \n    END AS ETL_RESULT\nFROM (\n    SELECT COUNT(*) AS row_count\n    FROM STG_AIRBNB_MARKET.dbo.stg_dim_guest\n    GROUP BY \n        guest_full_name, \n        guest_country, \n        guest_phone_number\n    HAVING COUNT(*) > 1  -- Identify duplicates based on non-BK columns\n) AS duplicates;\n",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "<USER_OBJECT_ID>",
+        "lastPublishTime": "2025-01-08T02:01:55Z"
+    }
+}

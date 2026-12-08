@@ -1,0 +1,263 @@
+{
+    "name": "PL_INCREMENTAL_LOAD_AIRBNB_MARKET",
+    "objectId": "<PIPELINE_OBJECT_ID>",
+    "properties": {
+        "activities": [
+            {
+                "name": "CD - Last Modified Date",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "source": {
+                        "type": "DataWarehouseSource",
+                        "sqlReaderQuery": "SELECT *\nFROM stg_fact_rentals\nWHERE last_modified_date > (\n    SELECT ISNULL(MAX(last_modified_date), '1/4/2025') \n    FROM dw_fact_rentals\n);",
+                        "queryTimeout": "02:00:00",
+                        "partitionOption": "None",
+                        "datasetSettings": {
+                            "annotations": [],
+                            "linkedService": {
+                                "name": "STG_AIRBNB_MARKET",
+                                "properties": {
+                                    "annotations": [],
+                                    "type": "DataWarehouse",
+                                    "typeProperties": {
+                                        "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                                        "artifactId": "<FABRIC_ARTIFACT_ID>",
+                                        "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                                    }
+                                }
+                            },
+                            "type": "DataWarehouseTable",
+                            "schema": [],
+                            "typeProperties": {
+                                "schema": "dbo",
+                                "table": "stg_fact_rentals"
+                            }
+                        }
+                    },
+                    "sink": {
+                        "type": "DataWarehouseSink",
+                        "allowCopyCommand": true,
+                        "datasetSettings": {
+                            "annotations": [],
+                            "linkedService": {
+                                "name": "DW_AIRBNB_MARKET",
+                                "properties": {
+                                    "annotations": [],
+                                    "type": "DataWarehouse",
+                                    "typeProperties": {
+                                        "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                                        "artifactId": "<FABRIC_ARTIFACT_ID>",
+                                        "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                                    }
+                                }
+                            },
+                            "type": "DataWarehouseTable",
+                            "schema": [],
+                            "typeProperties": {
+                                "schema": "dbo",
+                                "table": "fact_rentals"
+                            }
+                        }
+                    },
+                    "enableStaging": true,
+                    "translator": {
+                        "type": "TabularTranslator",
+                        "mappings": [
+                            {
+                                "source": {
+                                    "name": "fk_property_ID",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "fk_property_ID",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "fk_date_ID",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "fk_date_ID",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "fk_host_ID",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "fk_host_ID",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "fk_guest_id",
+                                    "type": "String",
+                                    "physicalType": "varchar",
+                                    "length": "50"
+                                },
+                                "sink": {
+                                    "name": "fk_guest_id",
+                                    "physicalType": "varchar",
+                                    "length": "50"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "fk_payment_id",
+                                    "type": "String",
+                                    "physicalType": "varchar",
+                                    "length": "50"
+                                },
+                                "sink": {
+                                    "name": "fk_payment_id",
+                                    "physicalType": "varchar",
+                                    "length": "50"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "occupancy_rate",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "occupancy_rate",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "nightly_rate",
+                                    "type": "Decimal",
+                                    "physicalType": "decimal",
+                                    "scale": 2,
+                                    "precision": 18
+                                },
+                                "sink": {
+                                    "name": "nightly_rate",
+                                    "physicalType": "decimal",
+                                    "scale": 2,
+                                    "precision": 18
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "total_revenue",
+                                    "type": "Decimal",
+                                    "physicalType": "decimal",
+                                    "scale": 2,
+                                    "precision": 18
+                                },
+                                "sink": {
+                                    "name": "total_revenue",
+                                    "physicalType": "decimal",
+                                    "scale": 2,
+                                    "precision": 18
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "length_of_stay",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "length_of_stay",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "lead_time",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "lead_time",
+                                    "physicalType": "int"
+                                }
+                            },
+                            {
+                                "source": {
+                                    "name": "last_modified_date",
+                                    "type": "Int32",
+                                    "physicalType": "int"
+                                },
+                                "sink": {
+                                    "name": "last_modified_date",
+                                    "physicalType": "int"
+                                }
+                            }
+                        ],
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                            "allowDataTruncation": true,
+                            "treatBooleanAsNumber": false
+                        }
+                    }
+                }
+            },
+            {
+                "name": "Merging for incremental load",
+                "type": "Script",
+                "dependsOn": [
+                    {
+                        "activity": "CD - Last Modified Date",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "DW_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "MERGE INTO dw_fact_rentals AS target\nUSING stg_fact_rentals AS source\nON target.fk_property_ID = source.fk_property_ID\n   AND target.fk_date_ID = source.fk_date_ID\n   AND target.fk_guest_id = source.fk_guest_id\n   AND target.fk_host_ID = source.fk_host_ID\n   AND target.fk_payment_id = source.fk_payment_id\nWHEN MATCHED THEN\n    UPDATE SET\n        target.occupancy_rate = source.occupancy_rate,\n        target.nightly_rate = source.nightly_rate,\n        target.total_revenue = source.total_revenue,\n        target.length_of_stay = source.length_of_stay,\n        target.lead_time = source.lead_time,\n        target.last_modified_date = source.last_modified_date\nWHEN NOT MATCHED BY TARGET THEN\n    INSERT (fk_property_ID, fk_date_ID, fk_guest_id, fk_host_ID, fk_payment_id,\n            occupancy_rate, nightly_rate, total_revenue, length_of_stay, lead_time, last_modified_date)\n    VALUES (source.fk_property_ID, source.fk_date_ID, source.fk_guest_id, source.fk_host_ID, source.fk_payment_id,\n            source.occupancy_rate, source.nightly_rate, source.total_revenue, source.length_of_stay, source.lead_time, source.last_modified_date);",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "<USER_OBJECT_ID>",
+        "lastPublishTime": "2025-01-04T14:31:48Z"
+    }
+}

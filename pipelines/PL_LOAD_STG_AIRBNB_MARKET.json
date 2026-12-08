@@ -1,0 +1,286 @@
+{
+    "name": "PL_LOAD_STG_AIRBNB_MARKET",
+    "objectId": "<PIPELINE_OBJECT_ID>",
+    "properties": {
+        "activities": [
+            {
+                "name": "SQL clear rental facts in STG",
+                "type": "Script",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "TRUNCATE TABLE stg_fact_rentals;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "SQL clear ALL dim tables in STG",
+                "type": "Script",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "linkedService": {
+                    "name": "STG_AIRBNB_MARKET",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "<FABRIC_DATAWAREHOUSE_ENDPOINT>",
+                            "artifactId": "<FABRIC_ARTIFACT_ID>",
+                            "workspaceId": "<FABRIC_WORKSPACE_ID>"
+                        }
+                    }
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "Query",
+                            "text": {
+                                "value": "DELETE FROM stg_dim_property;\nDELETE FROM stg_dim_date;\nDELETE FROM stg_dim_guest;\nDELETE FROM stg_dim_host;\nDELETE FROM stg_dim_payment;",
+                                "type": "Expression"
+                            }
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "Wait1",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "SQL clear rental facts in STG",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "SQL clear ALL dim tables in STG",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "DF Host - load stg_dim_host",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Wait1",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "<DATAFLOW_ID>",
+                    "workspaceId": "<FABRIC_WORKSPACE_ID>",
+                    "notifyOption": "NoNotification"
+                }
+            },
+            {
+                "name": "DF Date - load stg_dim_date",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Wait1",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "<DATAFLOW_ID>",
+                    "workspaceId": "<FABRIC_WORKSPACE_ID>",
+                    "notifyOption": "NoNotification"
+                }
+            },
+            {
+                "name": "DF Property - load stg_dim_property",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Wait1",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "<DATAFLOW_ID>",
+                    "workspaceId": "<FABRIC_WORKSPACE_ID>",
+                    "notifyOption": "NoNotification"
+                }
+            },
+            {
+                "name": "DF Payment - load stg_dim_payment",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Wait1",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "<DATAFLOW_ID>",
+                    "workspaceId": "<FABRIC_WORKSPACE_ID>",
+                    "notifyOption": "NoNotification"
+                }
+            },
+            {
+                "name": "Wait for dims",
+                "type": "Wait",
+                "dependsOn": [
+                    {
+                        "activity": "DF Host - load stg_dim_host",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "DF Date - load stg_dim_date",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "DF Property - load stg_dim_property",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "DF Payment - load stg_dim_payment",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "DF Guest - load_stg_guest",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "waitTimeInSeconds": 1
+                }
+            },
+            {
+                "name": "DF Rentals - load_fact_rentals",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Wait for dims",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "<DATAFLOW_ID>",
+                    "workspaceId": "<FABRIC_WORKSPACE_ID>",
+                    "notifyOption": "NoNotification"
+                }
+            },
+            {
+                "name": "DF Guest - load_stg_guest",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Wait1",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "<DATAFLOW_ID>",
+                    "workspaceId": "<FABRIC_WORKSPACE_ID>",
+                    "notifyOption": "NoNotification"
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "<USER_OBJECT_ID>",
+        "lastPublishTime": "2025-01-08T01:40:39Z"
+    }
+}
