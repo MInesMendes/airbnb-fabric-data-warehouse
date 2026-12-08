@@ -65,6 +65,9 @@ Filters only new or updated staging records using `WHERE last_modified_date > IS
 
 ---
 
+## Team & Contribution
+Academic group project developed for Business Intelligence I (NOVA IMS) with Diogo Barbosa, Maria Inês Mendes, Narin Zekovski, and Vera Thømming.
+
 ## Repository Structure
 
 ```text
